@@ -1,5 +1,7 @@
 let generate ( ) =
-  Nocrypto.Rng.Int64.gen Core.Int64.max_value
+  Int64.logand
+    (Cstruct.BE.get_uint64 (Mirage_crypto_rng_unix.getrandom 8) 0)
+    Int64.max_int
 
 let _ =
-  Nocrypto_entropy_unix.initialize ( )
+  Mirage_crypto_rng_unix.initialize ( )

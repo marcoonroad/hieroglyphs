@@ -25,7 +25,7 @@ let set ~msg ~key value =
     GitStore.Repo.v config
     >>= fun repo ->
     GitStore.master repo
-    >>= fun branch -> GitStore.set branch ~info:msg path value
+    >>= fun branch -> GitStore.set_exn branch ~info:msg path value
   in
   Lwt_main.run (transaction ())
 
@@ -49,7 +49,7 @@ let boot () =
   let transaction () =
     GitStore.Repo.v config
     >>= fun repo ->
-    GitStore.master repo >>= fun branch -> GitStore.set branch ~info path ""
+    GitStore.master repo >>= fun branch -> GitStore.set_exn branch ~info path ""
   in
   Lwt_main.run (transaction ())
 
