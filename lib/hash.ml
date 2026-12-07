@@ -22,12 +22,12 @@ let digest_bytes ~steps bytes =
 
 let hash_bytes_seq list = Digestif.BLAKE2B.digestv_bytes list
 
-let __digest message = Nocrypto.Hash.SHA256.digest message
+let __digest message = Mirage_crypto.Hash.SHA256.digest message
 
 (* TODO: use scrypt KDF here *)
 let rec __mining input pattern nonce =
   let length = Core.String.length pattern in
-  let salt = Nocrypto.Numeric.Z.to_cstruct_be nonce in
+  let salt = Mirage_crypto_pk.Z_extra.to_cstruct_be nonce in
   let message = Cstruct.append input salt in
   let result = __digest message in
   let digest = Hex.show @@ Hex.of_cstruct result in

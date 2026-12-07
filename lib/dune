@@ -2,7 +2,8 @@
   (name hieroglyphs)
   (wrapped true)
   (public_name hieroglyphs)
-  (preprocess (pps bisect_ppx))
+  (preprocess (pps bisect_ppx --conditional))
   (libraries
-    core unix digestif.c nocrypto.unix nocrypto re irmin-unix irmin-git lwt.unix hex)
+    core unix digestif.c mirage-crypto mirage-crypto-rng.unix mirage-crypto-pk
+    base64 zarith hex cstruct re irmin irmin-unix irmin-git lwt.unix)
   (synopsis "Core / kernel module for the Hash-based signatures algorithm"))

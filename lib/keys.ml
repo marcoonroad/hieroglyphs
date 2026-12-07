@@ -3,7 +3,6 @@ module String = Core.String
 module Float = Core.Float
 module Int64 = Core.Int64
 module Option = Core.Option
-module Base64 = Nocrypto.Base64
 
 let generate () = Random.generate512 ()
 
@@ -31,10 +30,10 @@ let __extract_optional opt = Option.value_exn opt
 
 let __process_parts input =
   input
-  |> Cstruct.of_string
   |> Base64.decode
+  |> Result.to_option
   |> __extract_optional
-  |> Cstruct.to_bytes
+  |> Bytes.of_string
   |> Utils.bytes_to_hex
 
 
@@ -43,10 +42,9 @@ let validate_key blob =
   try
     let plain =
       blob
-      |> Cstruct.of_string
       |> Base64.decode
+      |> Result.to_option
       |> __extract_optional
-      |> Cstruct.to_string
     in
     let parts = String.split ~on:'\n' plain |> List.map ~f:__process_parts in
     assert (

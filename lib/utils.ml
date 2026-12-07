@@ -5,11 +5,10 @@ module Int = Core.Int
 module Lazy = Core.Lazy
 module Str = Re.Str
 module Option = Core.Option
-module Base64 = Nocrypto.Base64
 
 let nullchar = Char.of_int_exn 0
 
-let cxor = Nocrypto.Uncommon.Cs.xor
+let cxor = Mirage_crypto.Uncommon.Cs.xor
 
 let bytes_of_hex string = Cstruct.to_bytes @@ Cstruct.of_hex string
 
@@ -41,7 +40,7 @@ let pad_cstruct size input =
 let _int_to_bytes number =
   let cstruct =
     pad_cstruct _BYTES_LENGTH
-    @@ Nocrypto.Numeric.Z.to_cstruct_be
+    @@ Mirage_crypto_pk.Z_extra.to_cstruct_be
     @@ Z.of_int number
   in
   Cstruct.set_uint8 cstruct 0 255 ;
@@ -108,11 +107,11 @@ let rec __split_cstruct_loop _LENGTH index splits blob =
 
 
 let __split_cstruct blob =
-  let length = Cstruct.len blob in
+  let length = Cstruct.length blob in
   __split_cstruct_loop length 0 [] blob
 
 
-let is_blob_hash hash = Cstruct.len hash = _BYTES_LENGTH
+let is_blob_hash hash = Cstruct.length hash = _BYTES_LENGTH
 
 let validate_blob_key list =
   let filtered = List.filter list ~f:is_blob_hash in

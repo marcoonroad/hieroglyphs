@@ -58,4 +58,4 @@ let __verification =
 
 let suite = [__generation; __derivation; __signing; __verification]
 
-let () = Nocrypto_entropy_unix.initialize ()
+let () = Mirage_crypto_rng_unix.initialize ()

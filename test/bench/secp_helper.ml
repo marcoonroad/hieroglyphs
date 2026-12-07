@@ -1,7 +1,6 @@
 module ECC = Secp256k1
-module NoZ = Nocrypto.Numeric.Z
+module NoZ = Mirage_crypto_pk.Z_extra
 module SHA256 = Digestif.SHA256
-module Base64 = Nocrypto.Base64
 
 type priv = ECC.Key.secret ECC.Key.t
 
@@ -23,10 +22,10 @@ let _min_z = Z.succ @@ Z.of_string_base 16 _MIN_ORDER
 
 let _max_z = Z.pred @@ Z.of_string_base 16 _CURVER_ORDER
 
-let _gen_256_bits_number () = Nocrypto.Rng.Z.gen_r _min_z _max_z
+let _gen_256_bits_number () = Mirage_crypto_pk.Z_extra.gen_r _min_z _max_z
 
 let _generate_private_key ctx =
-  Nocrypto_entropy_unix.initialize () ;
+  Mirage_crypto_rng_unix.initialize () ;
   let random_cstruct = NoZ.to_cstruct_be @@ _gen_256_bits_number () in
   ECC.Key.read_sk_exn ctx ~pos:0 (Cstruct.to_bigarray random_cstruct)
 
@@ -43,13 +42,13 @@ let _preprocess msg =
 
 
 let _encode buffer =
-  buffer |> Cstruct.of_bigarray |> Base64.encode |> Cstruct.to_string
+  buffer |> Cstruct.of_bigarray |> Cstruct.to_string |> Base64.encode_string
 
 
 let _decode signature =
-  match Base64.decode @@ Cstruct.of_string signature with
-  | Some cstruct ->
-      Cstruct.to_bigarray cstruct
+  match Base64.decode signature |> Result.to_option with
+  | Some decoded ->
+      Cstruct.to_bigarray @@ Cstruct.of_string decoded
   | None ->
       failwith "Failed to decode the secp256k1 signature!"
 

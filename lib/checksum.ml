@@ -15,7 +15,7 @@ let __generate input =
   let number = Z.of_int @@ __compute_sum input in
   Cstruct.to_bytes
   @@ Utils.pad_cstruct 2
-  @@ Nocrypto.Numeric.Z.to_cstruct_be number
+  @@ Mirage_crypto_pk.Z_extra.to_cstruct_be number
 
 
 let make_payload input =

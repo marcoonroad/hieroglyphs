@@ -1,7 +1,13 @@
 (test
   (name bench)
   (modules bench hiero rsa_pss secp secp_helper)
-  (libraries core_bench hieroglyphs nocrypto secp256k1))
+  (enabled_if
+    (and
+      %{lib-available:core_bench}
+      %{lib-available:secp256k1}))
+  (libraries
+    core_bench hieroglyphs mirage-crypto mirage-crypto-rng.unix mirage-crypto-pk
+    base64 hex cstruct digestif secp256k1))
 
 ;; (alias
 ;;  (name runtest)
@@ -11,5 +17,5 @@
 ;;   (with-stdout-to bench.output (run ./bench.exe)))
 
 ;; (alias
-;;   (name runtest)
-;;   (action (diff bench.expected bench.output)))
+;;  (name runtest)
+;;  (action (diff bench.expected bench.output)))

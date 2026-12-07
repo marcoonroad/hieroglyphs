@@ -1,10 +1,10 @@
 open Core_bench.Bench
-module Rsa = Nocrypto.Rsa
-module Alg = Rsa.PSS (Nocrypto.Hash.SHA256)
+module Rsa = Mirage_crypto_pk.Rsa
+module Alg = Rsa.PSS (Mirage_crypto.Hash.SHA256)
 
-let generate () = ignore (Rsa.generate 1024)
+let generate () = ignore (Rsa.generate ~bits:1024 ())
 
-let priv = Rsa.generate 1024
+let priv = Rsa.generate ~bits:1024 ()
 
 let derive () = ignore (Rsa.pub_of_priv priv)
 

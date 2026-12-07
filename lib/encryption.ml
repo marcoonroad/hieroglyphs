@@ -1,6 +1,5 @@
-open Nocrypto.Cipher_block.AES.CBC
+open Mirage_crypto.Cipher_block.AES.CBC
 module Option = Core.Option
-module Base64 = Nocrypto.Base64
 
 let __digest cstruct =
   Cstruct.of_hex @@ Hash.digest @@ Cstruct.to_string cstruct
@@ -24,13 +23,15 @@ let encrypt msg ~pass =
   let iv = __compute_iv proof in
   let blob = Utils.pad ~basis:16 msg in
   let result = encrypt ~iv ~key blob in
-  result |> Base64.encode |> Cstruct.to_string
+  result |> Cstruct.to_string |> Base64.encode_string
 
 
 let decrypt cipher ~pass =
   let proof = Hash.mine pass ~difficulty:Constants._KEY_DIFFICULTY in
   let key = of_secret proof in
   let iv = __compute_iv proof in
-  let result = cipher |> Cstruct.of_string |> Base64.decode in
   let open Option in
-  result >>= fun msg -> msg |> decrypt ~iv ~key |> Utils.unpad |> some
+  Base64.decode cipher |> Result.to_option
+  >>= fun msg ->
+  let blob = Cstruct.of_string msg in
+  some (blob |> decrypt ~iv ~key |> Utils.unpad)
